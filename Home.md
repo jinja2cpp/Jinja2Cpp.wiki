@@ -85,6 +85,9 @@ struct TypeReflection<reflection::EnumInfo> : TypeReflected<reflection::EnumInfo
 
 In this cases method 'jinja2::reflect' reflects regular C++ type into jinja2 template param. If type is a user-defined class or structure then handwritten mapper 'TypeReflection<>' should be provided.
 
+## More complex example
+
+
 # Current Jinja2 support
 Currently, Jinja2Cpp supports the limited number of Jinja2 features. By the way, Jinja2Cpp is planned to be full [jinja2 specification](http://jinja.pocoo.org/docs/2.10/templates/)-conformant. The current support is limited to:
 - expressions. You can use almost every style of expressions: simple, filtered, conditional, and so on.
