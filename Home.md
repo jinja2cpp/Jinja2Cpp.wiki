@@ -10,8 +10,26 @@
 
 # Table of contents
 
-<!-- START doctoc -->
-<!-- END doctoc -->
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+
+
+- [Introduction](#introduction)
+- [Getting started](#getting-started)
+  - [More complex example](#more-complex-example)
+    - [The simplest case](#the-simplest-case)
+    - [Reflection](#reflection)
+    - ['set' statement](#set-statement)
+  - [Other features](#other-features)
+- [Current Jinja2 support](#current-jinja2-support)
+- [Supported compilers](#supported-compilers)
+- [Build and install](#build-and-install)
+  - [Additional CMake build flags](#additional-cmake-build-flags)
+- [Link with you projects](#link-with-you-projects)
+- [Changelog](#changelog)
+  - [Version 0.6](#version-06)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 # Introduction
 
@@ -442,7 +460,8 @@ target_link_libraries(YourTarget
 #...
 ```
 
-# New in version 0.6
+# Changelog
+## Version 0.6
 * A lot of filters has been implemented. Full set of supported filters listed here: https://github.com/flexferrum/Jinja2Cpp/issues/7
 * A lot of testers has been implemented. Full set of supported testers listed here: https://github.com/flexferrum/Jinja2Cpp/issues/8
 * 'Contatenate as string' operator ('~') has been implemented
