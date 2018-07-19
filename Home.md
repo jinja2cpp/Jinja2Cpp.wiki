@@ -8,17 +8,25 @@
 [![Github Issues](https://img.shields.io/github/issues/flexferrum/Jinja2Cpp.svg)](http://github.com/flexferrum/Jinja2Cpp/issues)
 [![GitHub License](https://img.shields.io/badge/license-Mozilla-blue.svg)](https://raw.githubusercontent.com/flexferrum/Jinja2Cpp/master/LICENSE)
 
-C++ implementation of big subset of Jinja 2 template engine features. This library was inspired by [Jinja2CppLight](https://github.com/hughperkins/Jinja2CppLight) project and brings support of mostly all Jinja 2 templates features into C++ world. Unlike [inja](https://github.com/pantor/inja) lib, you have to build Jinja2Cpp, but it has only one dependence: boost.
+# Table of contents
+
+<!-- START doctoc -->
+<!-- END doctoc -->
+
+# Introduction
+
+C++ implementation of big subset of Jinja2 template engine features. This library was inspired by [Jinja2CppLight](https://github.com/hughperkins/Jinja2CppLight) project and brings support of mostly all Jinja2 templates features into C++ world. Unlike [inja](https://github.com/pantor/inja) lib, you have to build Jinja2Cpp, but it has only one dependence: boost.
 
 Main features of Jinja2Cpp:
 - Easy-to-use public interface. Just load templates and render them.
-- Support for both narrow- and wide-character strings both for templates and parameters.
+- Conformance to [Jinja2 specification](http://jinja.pocoo.org/docs/2.10/)
+- Partial support for both narrow- and wide-character strings both for templates and parameters.
 - Built-in reflection for C++ types.
-- Powerful Jinja 2 expressions with filtering (via '|' operator) and 'if' expressions.
-- Main control statements (set, for, if).
+- Powerful full-featured Jinja2 expressions with filtering (via '|' operator) and 'if'-expressions.
+- Basic control statements (set, for, if).
 - Templates extention.
 
-For example, this simple code:
+For instance, this simple code:
 
 ```c++
 std::string source = R"(
@@ -113,7 +121,7 @@ Of course, you can write this producer in the way like [this](https://github.com
 
 ### The simplest case
 
-Firstly, you can define the simple jinja2 template (in the C++ manner):
+Firstly, you should define the simple jinja2 template (in the C++ manner):
 ```c++
 std::string enum2StringConvertor = R"(
 inline const char* {{enumName}}ToString({{enumName}} e)
@@ -133,8 +141,7 @@ As you can see, this template is similar to the C++ sample code above, but some 
 ```c++
 jinja2::ValuesMap params {
     {"enumName", "Animals"},
-    {"nsScope", ""},
-    {"items", {"Dog", "Monkey", "Cat", "Elephant"}},
+    {"items", {"Dog", "Cat", "Monkey", "Elephant"}},
 };
 ```
 An finally, you can render this template with Jinja2Cpp library:
@@ -144,10 +151,12 @@ jinja2::Template tpl;
 tpl.Load(enum2StringConvertor);
 std::cout << tpl.RenderAsString(params);
 ```
-And you will get on the console the conversion function mentioned above! In order to render some part of template many times (for different parameters) you can use 'for' loop. It allows you to iterate through the list of items from the first to the last one, so you can put as many 'case' blocks in conversion function as many items in the 'reflected' enum.
+And you will get on the console the conversion function mentioned above!
+
+You can call 'Render' method many times, with different parameters set, from several threads. Everything will be fine: every time you call 'Render' you will get the result depended only on provided params. Also you can render some part of template many times (for different parameters) with help of 'for' loop and 'extend' statement (described below). It allows you to iterate through the list of items from the first to the last one and render the loop body for each item respectively. In this particular sample it allows to put as many 'case' blocks in conversion function as many items in the 'reflected' enum.
 
 ### Reflection
-Let's imagine you shouldn't fill the enum descriptor by hand, but can fill it with help of some code parsing tool (autoprogrammer or cppast). In this case you can define structure like this:
+Let's imagine you don't want to fill the enum descriptor by hand, but want to fill it with help of some code parsing tool ([autoprogrammer](https://github.com/flexferrum/autoprogrammer) or [cppast](https://github.com/foonathan/cppast)). In this case you can define structure like this:
 
 ```c++
 // Enum declaration description
@@ -161,9 +170,7 @@ std::string nsScope;
 std::vector<std::string> enumItems;
 };
 ```
-
-This structure holds the enum name, enum namespace scope prefix, and list of enum items (we need just names). Then, you can create populate instances of this descriptor automatically using clang front-end (ex. here: [clang-based enum2string converter generator](https://github.com/flexferrum/flex_lib/blob/accu2017/tools/codegen/src/main.cpp) ). For our sample we create the instance manually:
-
+This structure holds the enum name, enum namespace scope prefix, and list of enum items (we need just names). Then, you can populate instances of this descriptor automatically using chosen tool (ex. here: [clang-based enum2string converter generator](https://github.com/flexferrum/flex_lib/blob/accu2017/tools/codegen/src/main.cpp) ). For our sample we can create the instance manually:
 ```c++
 EnumDescriptor descr;
 descr.enumName = "Animals";
@@ -171,7 +178,16 @@ descr.nsScope = "";
 descr.enumItems = {"Dog", "Cat", "Monkey", "Elephant"};
 ```
 
-And now you need to transfer data from this internal enum descriptor to Jinja2 value params map. Actually, with Jinja2Cpp you don't need to do it manually. Library can do it for you. You just need to define reflection rules. Something like this:
+And now you need to transfer data from this internal enum descriptor to Jinja2 value params map. Of course it's possible to do it by hands:
+```c++
+jinja2::ValuesMap params {
+    {"enumName", descr.enumName},
+    {"nsScope", descr.nsScope},
+    {"items", {descr.enumItems[0], descr.enumItems[1], descr.enumItems[2], descr.enumItems[3]}},
+};
+```
+
+But actually, with Jinja2Cpp you don't have to do it manually. Library can do it for you. You just need to define reflection rules. Something like this:
 
 ```c++
 namespace jinja2
@@ -193,8 +209,8 @@ struct TypeReflection<EnumDescriptor> : TypeReflected<EnumDescriptor>
 ```
 And in this case you need to correspondingly change the template itself and it's invocation:
 ```c++
-std::string enum2StringConvertor = R"
-(inline const char* {{enum.enumName}}ToString({{enum.enumName}} e)
+std::string enum2StringConvertor = R"(
+inline const char* {{enum.enumName}}ToString({{enum.enumName}} e)
 {
     switch (e)
     {
@@ -212,7 +228,7 @@ std::string enum2StringConvertor = R"
     };
 // ...
 ```
-Every specified field will be reflected into Jinja2Cpp internal data structures and can be accessed from the template without additional efforts. Quite simply!
+Every specified field will be reflected into Jinja2Cpp internal data structures and can be accessed from the template without additional efforts. Quite simply! As you can see, you can use 'dot' notation to access named members of some parameter as well, as index notation like this: `enum['enumName']`. With index notation you can access to the particular item of a list: `enum.items[3]` or `enum.items[itemIndex]` or `enum['items'][itemIndex]`.
 
 ### 'set' statement
 But what if enum `Animals` will be in the namespace?
@@ -244,7 +260,7 @@ inline const char* {{enum.enumName}}ToString({{enum.nsScope}}::{{enum.enumName}}
     return "Unknown Item";
 })";
 ```
-This template will produce 'world::' prefix for our new scoped enum (and enum itmes). And '::' for the previous one. But you may want to get rid of unnecessary global scope prefix. And you can do it this way:
+This template will produce 'world::' prefix for our new scoped enum (and enum itmes). And '::' for the ones in global scope. But you may want to eliminate the unnecessary global scope prefix. And you can do it this way:
 ```c++
 {% set prefix = enum.nsScope + '::' if enum.nsScope else '' %}
 std::string enum2StringConvertor = R"(inline const char* {{enum.enumName}}ToString({{prefix}}::{{enum.enumName}} e)
@@ -261,11 +277,11 @@ std::string enum2StringConvertor = R"(inline const char* {{enum.enumName}}ToStri
 ```
 This template uses two significant jinja2 template features:
 1. The 'set' statement. You can declare new variables in your template. And you can access them by the name.
-2. if-expressions. It works like a ternary '?:' operator in C/C++. In C++ the code from the sample could be written this way:
+2. if-expression. It works like a ternary '?:' operator in C/C++. In C++ the code from the sample could be written in this way:
 ```c++
 std::string prefix = !descr.nsScope.empty() ? descr.nsScope + "::" : "";
 ```
-I.e. left part of this expression (before 'if') is a true-branch of the statement. Right part (after 'else') - false-branch, which could be omitted. As a condition you can use any expression convertible to bool.
+I.e. left part of this expression (before 'if') is a true-branch of the statement. Right part (after 'else') - false-branch, which can be omitted. As a condition you can use any expression convertible to bool.
 
 ## Other features
 The render procedure is stateless, so you can perform several renderings simultaneously in different threads. Even if you pass parameters:
