@@ -4,6 +4,7 @@
 [![Standard](https://img.shields.io/badge/c%2B%2B-14-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
 [![Build Status](https://travis-ci.org/flexferrum/Jinja2Cpp.svg?branch=master)](https://travis-ci.org/flexferrum/Jinja2Cpp)
 [![Build status](https://ci.appveyor.com/api/projects/status/19v2k3bl63jxl42f/branch/master?svg=true)](https://ci.appveyor.com/project/flexferrum/Jinja2Cpp)
+[![Coverage Status](https://codecov.io/gh/flexferrum/Jinja2Cpp/branch/master/graph/badge.svg)](https://codecov.io/gh/flexferrum/Jinja2Cpp)
 [![Github Releases](https://img.shields.io/github/release/flexferrum/Jinja2Cpp.svg)](https://github.com/flexferrum/Jinja2Cpp/releases)
 [![Github Issues](https://img.shields.io/github/issues/flexferrum/Jinja2Cpp.svg)](http://github.com/flexferrum/Jinja2Cpp/issues)
 [![GitHub License](https://img.shields.io/badge/license-Mozilla-blue.svg)](https://raw.githubusercontent.com/flexferrum/Jinja2Cpp/master/LICENSE)
@@ -20,6 +21,8 @@
     - [The simplest case](#the-simplest-case)
     - [Reflection](#reflection)
     - ['set' statement](#set-statement)
+    - ['extends' statement](#extends-statement)
+    - [Error reporting](#error-reporting)
   - [Other features](#other-features)
 - [Current Jinja2 support](#current-jinja2-support)
 - [Supported compilers](#supported-compilers)
@@ -43,6 +46,7 @@ Main features of Jinja2Cpp:
 - Powerful full-featured Jinja2 expressions with filtering (via '|' operator) and 'if'-expressions.
 - Basic control statements (set, for, if).
 - Templates extention.
+- Rich error reporting.
 
 For instance, this simple code:
 
@@ -457,6 +461,7 @@ Currently, Jinja2Cpp supports the limited number of Jinja2 features. By the way,
 - 'if' statement (with 'elif' and 'else' branches)
 - 'for' statement (with 'else' branch and 'if' part support)
 - 'set' statement
+- 'extends' statement
 
 # Supported compilers
 Compilation of Jinja2Cpp tested on the following compilers (with C++14 enabled feature):
